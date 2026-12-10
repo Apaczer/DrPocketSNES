@@ -9,7 +9,7 @@ This project is a rework of 7.2.1 available src release, aimed at MiyooCFW compa
 
 ## Build steps for MiyooCFW
 
-Docker cross-compilation with uClibc-shared setup:
+- Docker cross-compilation with uClibc-shared setup:
 ```sh
 git clone https://github.com/Apaczer/DrPocketSNES
 cd DrPocketSNES/
@@ -19,4 +19,14 @@ cd /src
 make clean
 make
 ```
+
+- Local build with SDK placed at default `/opt/miyoo` dir:
+```sh
+export PATH=/opt/miyoo/usr/bin/:$PATH
+export CROSS_COMPILE="arm-miyoo-linux-<libc-abi>" # write correct libc & abi
+export CROSS_ROOT="/opt/miyoo"
+make clean
+make
+```
+
 It is recommended to use COMPATIBLE build, thus `make comp`. For speed and compatibility please use "musl" libc SDK. Append PROFILE=[YES|APPLY] flag in make to generete|apply PGO, put *.gcda in ./profile dir.
