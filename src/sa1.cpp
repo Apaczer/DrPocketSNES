@@ -838,8 +838,8 @@ void S9xSA1ReadVariableLengthData (bool8 inc, bool8 no_shift)
 			addr += (s >> 4) << 1;
 			s &= 15;
     }
-    uint32 data = S9xSA1GetWord (addr) |
-		  (S9xSA1GetWord (addr + 2) << 16);
+    uint32 data = S9xSA1GetWordFast (addr) |
+		  (S9xSA1GetWordFast (addr + 2) << 16);
 
     data >>= s;
     Memory.FillRAM [0x230c] = (uint8) data;
