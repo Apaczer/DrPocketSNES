@@ -46,8 +46,9 @@
 #define _sa1_h_
 
 #include "memmap.h"
+#include "cpuexec.h"
 
-struct SSA1Registers {
+typedef struct {
     uint8   PB;
     uint8   DB;
     pair    P;
@@ -57,10 +58,10 @@ struct SSA1Registers {
     pair    X;
     pair    Y;
     uint16  PC;
-};
+} SSA1Registers;
 
-struct SSA1 {
-    struct  SOpcodes *S9xOpcodes;
+typedef struct {
+    SOpcodes *S9xOpcodes;
     uint8   _Carry;
     uint8   _Zero;
     uint8   _Negative;
@@ -95,10 +96,10 @@ struct SSA1 {
     uint8   VirtualBitmapFormat;
     bool8   in_char_dma;
     uint8   variable_bit_pos;
-};
+} SSA1;
 
-extern struct SSA1Registers SA1Registers;
-extern struct SSA1 SA1;
+extern SSA1Registers SA1Registers;
+extern SSA1 SA1;
 
 extern uint8 *SA1_Map [MEMMAP_NUM_BLOCKS];
 extern uint8 *SA1_WriteMap [MEMMAP_NUM_BLOCKS];
@@ -134,10 +135,10 @@ void S9xSA1SetPCBase (uint32);
 uint8 S9xGetSA1 (uint32);
 void S9xSetSA1 (uint8, uint32);
 
-extern struct SOpcodes S9xSA1OpcodesM1X1 [256];
-extern struct SOpcodes S9xSA1OpcodesM1X0 [256];
-extern struct SOpcodes S9xSA1OpcodesM0X1 [256];
-extern struct SOpcodes S9xSA1OpcodesM0X0 [256];
+extern SOpcodes S9xSA1OpcodesM1X1 [256];
+extern SOpcodes S9xSA1OpcodesM1X0 [256];
+extern SOpcodes S9xSA1OpcodesM0X1 [256];
+extern SOpcodes S9xSA1OpcodesM0X0 [256];
 
 void S9xSA1MainLoop ();
 void S9xSA1Init ();
@@ -145,20 +146,20 @@ void S9xFixSA1AfterSnapshotLoad ();
 void S9xSA1ExecuteDuringSleep ();
 END_EXTERN_C
 
-INLINE uint8 __attribute__((always_inline)) S9xSA1GetByteFast (uint32 address)
+static INLINE uint8 __attribute__((always_inline)) S9xSA1GetByteFast (uint32 address)
 {
     uint8 *GetAddress = SA1_Map [(address >> MEMMAP_SHIFT) & MEMMAP_MASK];
-    if (GetAddress >= (uint8 *) CMemory::MAP_LAST)
+    if (GetAddress >= (uint8 *) MAP_LAST)
 	return (*(GetAddress + (address & 0xffff)));
     else
 	return S9xSA1GetByteSlow (address, GetAddress);
 }
 
-INLINE void __attribute__((always_inline)) S9xSA1SetByteFast (uint8 byte, uint32 address)
+static INLINE void __attribute__((always_inline)) S9xSA1SetByteFast (uint8 byte, uint32 address)
 {
     uint8 *Setaddress = SA1_WriteMap [(address >> MEMMAP_SHIFT) & MEMMAP_MASK];
 
-    if (Setaddress >= (uint8 *) CMemory::MAP_LAST)
+    if (Setaddress >= (uint8 *) MAP_LAST)
     {
 	*(Setaddress + (address & 0xffff)) = byte;
 	return;
@@ -167,12 +168,12 @@ INLINE void __attribute__((always_inline)) S9xSA1SetByteFast (uint8 byte, uint32
     S9xSA1SetByteSlow (byte, address, Setaddress);
 }
 
-INLINE uint16 __attribute__((always_inline)) S9xSA1GetWordFast (uint32 address)
+static INLINE uint16 __attribute__((always_inline)) S9xSA1GetWordFast (uint32 address)
 {
     return (S9xSA1GetByteFast (address) | (S9xSA1GetByteFast (address + 1) << 8));
 }
 
-INLINE void __attribute__((always_inline)) S9xSA1SetWordFast (uint16 Word, uint32 address)
+static INLINE void __attribute__((always_inline)) S9xSA1SetWordFast (uint16 Word, uint32 address)
 {
     S9xSA1SetByteFast ((uint8) Word, address);
     S9xSA1SetByteFast ((uint8) (Word >> 8), address + 1);

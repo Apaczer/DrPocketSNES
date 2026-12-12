@@ -94,7 +94,7 @@ bool8 LoadZip(const char* zipname,
 	}
 #endif
 
-	if(info.uncompressed_size > (CMemory::MAX_ROM_SIZE + 512))
+	if(info.uncompressed_size > (MAX_ROM_SIZE + 512))
 	{
 	    port = unzGoToNextFile(file);
 	    continue;
@@ -141,7 +141,7 @@ bool8 LoadZip(const char* zipname,
 
     do
     {
-//	assert(info.uncompressed_size <= CMemory::MAX_ROM_SIZE + 512);
+//	assert(info.uncompressed_size <= MAX_ROM_SIZE + 512);
 	int FileSize = info.uncompressed_size;
 	
 	int calc_size = FileSize / 0x2000;
@@ -186,13 +186,13 @@ bool8 LoadZip(const char* zipname,
 	(*TotalFileSize) += FileSize;
 
 	int len;
-	if (ptr - Memory.ROM < CMemory::MAX_ROM_SIZE + 0x200 &&
+	if (ptr - Memory.ROM < MAX_ROM_SIZE + 0x200 &&
 	    (isdigit (ext [0]) && ext [1] == 0 && ext [0] < '9'))
 	{
 	    more = TRUE;
 	    ext [0]++;
 	}
-	else if (ptr - Memory.ROM < CMemory::MAX_ROM_SIZE + 0x200 &&
+	else if (ptr - Memory.ROM < MAX_ROM_SIZE + 0x200 &&
 		 (((len = strlen (filename)) == 7 || len == 8) &&
 		  strncasecmp (filename, "sf", 2) == 0 &&
 		  isdigit (filename [2]) && isdigit (filename [3]) && isdigit (filename [4]) &&

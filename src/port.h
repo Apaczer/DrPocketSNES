@@ -68,6 +68,7 @@ I can't take it anymore, it's too convoluted.  So I've commented out the entire
 //#include <windows.h>
 #include <limits.h>
 #include <string.h>
+#include <stdbool.h>
 //Types Defined
 typedef unsigned char	bool8;
 typedef unsigned char	uint8;
@@ -96,8 +97,13 @@ typedef short			int16_32;
 
 //Defines for Extern C
 #define EXTERN_C extern
+#ifdef __cplusplus
 #define START_EXTERN_C extern "C" {
 #define END_EXTERN_C }
+#else
+#define START_EXTERN_C
+#define END_EXTERN_C
+#endif
 
 //Path Defines
 #undef  _MAX_PATH
@@ -172,6 +178,7 @@ void _splitpath (const char *path, char *drive, char *dir, char *fname,
 //#include <windows.h>
 #include <limits.h>
 #include <string.h>
+#include <stdbool.h>
 //Types Defined
 typedef unsigned char	bool8;
 typedef unsigned char	uint8;
@@ -200,8 +207,13 @@ typedef short			int16_32;
 
 //Defines for Extern C
 #define EXTERN_C extern
+#ifdef __cplusplus
 #define START_EXTERN_C extern "C" {
 #define END_EXTERN_C }
+#else
+#define START_EXTERN_C
+#define END_EXTERN_C
+#endif
 
 //Path Defines
 #undef  _MAX_PATH

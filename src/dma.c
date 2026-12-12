@@ -201,7 +201,7 @@ void S9xDoDMA (uint8 Channel)
 	int char_line_bytes = bytes_per_char * num_chars;
 	uint32 addr = (d->AAddress / char_line_bytes) * char_line_bytes;
 	uint8 *base = GetBasePointer ((d->ABank << 16) + addr) + addr;
-	uint8 *buffer = &Memory.ROM [CMemory::MAX_ROM_SIZE - 0x10000];
+	uint8 *buffer = &Memory.ROM [MAX_ROM_SIZE - 0x10000];
 	uint8 *p = buffer;
 	uint32 inc = char_line_bytes - (d->AAddress % char_line_bytes);
 	uint32 char_count = inc / bytes_per_char;
@@ -348,7 +348,7 @@ void S9xDoDMA (uint8 Channel)
 
 	if (in_sa1_dma)
 	{
-	    base = &Memory.ROM [CMemory::MAX_ROM_SIZE - 0x10000];
+	    base = &Memory.ROM [MAX_ROM_SIZE - 0x10000];
 	    p = 0;
 	}
 
@@ -758,7 +758,7 @@ void S9xTraceSoundDSP (const char *s, int i1 = 0, int i2 = 0, int i3 = 0,
 
 uint8 S9xDoHDMA (uint8 byte)
 {
-    struct SDMA *p = &DMA [0];
+    SDMA *p = &DMA [0];
     
     int d = 0;
 

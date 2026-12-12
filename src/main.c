@@ -65,10 +65,10 @@ extern "C" int InputClose();
 extern "C" int joy_getButton(int joyNumber);
 #endif
 
-extern "C" uint32 Spc700JumpTab_13;
-extern "C" uint32 Spc700JumpTab_14;
-extern "C" uint32 Spc700JumpTab_15;
-extern "C" uint32 Spc700JumpTab_21;
+extern uint32 Spc700JumpTab_13;
+extern uint32 Spc700JumpTab_14;
+extern uint32 Spc700JumpTab_15;
+extern uint32 Spc700JumpTab_21;
 
 unsigned char gammatab[10][32]={
 	{0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0A,0x0B,0x0C,0x0D,0x0E,0x0F,
@@ -130,8 +130,7 @@ void S9xGenerateSound (void)
 	   return;
    }
    
-extern "C"
-{
+START_EXTERN_C
 	void S9xSetPalette ()
 	{
 
@@ -141,7 +140,7 @@ extern "C"
 	{
 	}
 	
-	void S9xParseArg (char **argv, int &index, int argc)
+	void S9xParseArg (char **argv, int *index, int argc)
 	{	
 	}
 
@@ -166,7 +165,7 @@ extern "C"
 		CLOSE_STREAM(file);
 	}
 
-   void S9xMessage (int /* type */, int /* number */, const char *message)
+   void S9xMessage (int type, int number, const char *message)
    {
 		printf ("%s\n", message);
    }
@@ -198,7 +197,7 @@ extern "C"
 	//FILE *fs = fopen ("data.log", "w");
 
 	Settings.SDD1Pack=TRUE;
-	Memory.FreeSDD1Data ();
+	FreeSDD1Data ();
 
     //gp_clearFramebuffer16(framebuffer16[currFB],0x0);
     //sprintf(text,"Loading SDD1 pack...");
@@ -348,7 +347,7 @@ extern "C"
 	   return (TRUE);
    }
 
-	bool8_32 S9xDeinitUpdate (int Width, int Height, bool8_32)
+	bool8_32 S9xDeinitUpdate (int Width, int Height, bool8_32 sixteen_bit)
 	{
 #if defined (__WIZ__) || defined(__MIYOO__)
 		if ( snesMenuOptions.renderMode == RENDER_MODE_SCALED)
@@ -597,15 +596,15 @@ extern "C"
 	}
 #endif
 
-   bool8 S9xReadMousePosition (int /* which1 */, int &/* x */, int & /* y */,
-			    uint32 & /* buttons */)
+   bool8 S9xReadMousePosition (int which1, int *x, int *y,
+			    uint32 *buttons)
    {
       S9xMessage (0,0,"read mouse");
       return (FALSE);
    }
 
-   bool8 S9xReadSuperScopePosition (int & /* x */, int & /* y */,
-				 uint32 & /* buttons */)
+   bool8 S9xReadSuperScopePosition (int *x, int *y,
+				 uint32 *buttons)
    {
       S9xMessage (0,0,"read scope");
       return (FALSE);
@@ -634,7 +633,7 @@ extern "C"
       return (f);
    }
 
-};
+END_EXTERN_C
 
 
 void S9xAutoSaveSRAM (void)
@@ -650,7 +649,7 @@ void S9xLoadSRAM (void)
 	char path[MAX_PATH];
 	
 	sprintf(path,"%s%s%s",snesSramDir,DIR_SEP,S9xGetFilename (".srm"));
-	Memory.LoadSRAM (path);
+	LoadSRAM (path);
 }
 
 void S9xSaveSRAM (void)
@@ -660,7 +659,7 @@ void S9xSaveSRAM (void)
 	if (CPU.SRAMModified)
 	{
 		sprintf(path,"%s%s%s",snesSramDir,DIR_SEP,S9xGetFilename (".srm"));
-		Memory.SaveSRAM (path);
+		SaveSRAM (path);
 		CPU.SRAMModified = FALSE;
 		if (snesMenuOptions.autoSram == 2) { 
 			Draw16x16Square(framebuffer16[0], 320-16, 240-16, 0, 0, 0);
@@ -677,7 +676,7 @@ bool JustifierOffscreen(void)
    return false;
 }
 
-void JustifierButtons(uint32& justifiers)
+void JustifierButtons(uint32 *justifiers)
 {
 }
 
@@ -813,7 +812,7 @@ static int SnesRomLoad()
 	loadingPrint(cFile);
 	S9xReset();
 
-	if (!Memory.LoadROM (fLoad))
+	if (!LoadROM (fLoad))
 	{
 		//sprintf(text,"Loading ROM...Failed");
 		//gp_drawString(0,0,strlen(text),text,0xFFFF,(unsigned char*)framebuffer16[currFB]);
@@ -880,7 +879,7 @@ static int SegAim()
 #endif
 
 
-void _makepath (char *path, const char *, const char *dir,
+void _makepath (char *path, const char *drive, const char *dir,
 	const char *fname, const char *ext)
 {
 	if (dir && *dir)
@@ -903,11 +902,11 @@ void _splitpath (const char *path, char *drive, char *dir, char *fname,
 {
 	*drive = 0;
 
-	char *slash = strrchr (path, '/');
+	const char *slash = strrchr (path, '/');
 	if (!slash)
 		slash = strrchr (path, '\\');
 
-	char *dot = strrchr (path, '.');
+	const char *dot = strrchr (path, '.');
 
 	if (dot && slash && dot < slash)
 		dot = NULL;
@@ -1131,7 +1130,7 @@ int state_unc_open(const char *fname, const char *mode)
 		{
 			state_mode = 0; //normal file mode
 			state_file = fopen(fname, mode);
-			return (int) state_file;
+			return state_file != NULL;
 		}
 	}
 	else
@@ -1379,7 +1378,7 @@ int main(int argc, char *argv[])
 
 	Settings.HBlankStart = (256 * Settings.H_Max) / SNES_HCOUNTER_MAX;
 
-	if (!Memory.Init () || !S9xInitAPU())
+	if (!MemoryInit () || !S9xInitAPU())
          erk();
 
 	S9xInitSound ();

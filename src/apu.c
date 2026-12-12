@@ -373,7 +373,7 @@ static inline void S9xPlaySample (int channel)
 		    APU.DSP [APU_ADSR2 + (channel << 4)]);
 }
 
-extern "C" uint32 Spc700JumpTab_15;
+extern uint32 Spc700JumpTab_15;
 
 bool8 S9xInitAPU ()
 {

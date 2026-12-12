@@ -99,7 +99,7 @@ static int _cdecl BandCompare (const void *d1, const void *d2)
     return (((struct Band *) d1)->Left - ((struct Band *) d2)->Left);
 }
 
-void ComputeClipWindow(bool8_32 invert, int w, int wok, struct ClipData *pClip) {
+void ComputeClipWindow(bool8_32 invert, int w, int wok, ClipData *pClip) {
 	    pClip->Count[w] = 0;
 
 	    if (!Settings.DisableGraphicWindows)

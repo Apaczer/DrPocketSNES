@@ -45,13 +45,13 @@
 
 #define MS_SHIFT	2
 #define REPACK_MS(i) \
-	MemorySpeed[i] = ((MemorySpeed[i] << MS_SHIFT) | (BlockIsRAM[i] ? 1:0))
+	Memory.MemorySpeed[i] = ((Memory.MemorySpeed[i] << MS_SHIFT) | (Memory.BlockIsRAM[i] ? 1:0))
 #define REPACK_BIRAM(i) \
-	MemorySpeed[i] = ((MemorySpeed[i] & (0xffffffff << MS_SHIFT)) | (BlockIsRAM[i] ? 1:0))  
+	Memory.MemorySpeed[i] = ((Memory.MemorySpeed[i] & (0xffffffff << MS_SHIFT)) | (Memory.BlockIsRAM[i] ? 1:0))  
 #define PACK_MS(i, b) \
-	MemorySpeed[i] = (((b) << MS_SHIFT) | (BlockIsRAM[i] ? 1:0)) 
+	Memory.MemorySpeed[i] = (((b) << MS_SHIFT) | (Memory.BlockIsRAM[i] ? 1:0)) 
 #define PACK_BIRAM(i, b) \
-	MemorySpeed[i] = ((MemorySpeed[i] & (0xffffffff << MS_SHIFT)) | (b))  
+	Memory.MemorySpeed[i] = ((Memory.MemorySpeed[i] & (0xffffffff << MS_SHIFT)) | (b))  
 
 #ifdef FAST_LSB_WORD_ACCESS
 #define READ_WORD(s) (*(uint16 *) (s))
@@ -87,14 +87,12 @@
 #define MEMMAP_MASK (MEMMAP_BLOCK_SIZE - 1)
 #define MEMMAP_MAX_SDD1_LOGGED_ENTRIES (0x10000 / 8)
 
-class CMemory {
-public:
     bool8_32 LoadROM (const char *);
     void  InitROM (bool8_32);
     bool8_32 LoadSRAM (const char *);
     bool8_32 SaveSRAM (const char *);
-    bool8_32 Init ();
-    void  Deinit ();
+    bool8_32 MemoryInit ();
+    void  MemoryDeinit ();
     void  FreeSDD1Data ();
     
     void WriteProtectROM ();
@@ -119,7 +117,7 @@ public:
     int  ScoreLoROM (bool8_32 skip_header);
     void ApplyROMFixes ();
     void CheckForIPSPatch (const char *rom_filename, bool8_32 header,
-			   int32 &rom_size);
+			   int32 *rom_size);
     
     const char *TVStandard ();
     const char *Speed ();
@@ -131,7 +129,7 @@ public:
     const char *Headers ();
     const char *ROMID ();
     const char *CompanyID ();
-	uint32 caCRC32(uint8 *array, uint32 size, register uint32 crc32= 0xFFFFFFFF);	
+	uint32 caCRC32(uint8 *array, uint32 size);	
     
     enum {
 	MAP_PPU, MAP_CPU, MAP_DSP, MAP_LOROM_SRAM, MAP_HIROM_SRAM,
@@ -139,7 +137,8 @@ public:
 	MAP_BWRAM_BITMAP2, MAP_SA1RAM, MAP_LAST
     };
     enum { MAX_ROM_SIZE = 0x600000 };
-    
+
+typedef struct {
     uint8 *RAM;
     uint8 *ROM;
     uint8 *VRAM;
@@ -179,7 +178,7 @@ public:
 #else
     char ROMFilename [1024];
 #endif
-};
+} CMemory;
 
 START_EXTERN_C
 extern CMemory Memory;
@@ -193,11 +192,11 @@ END_EXTERN_C
 void S9xAutoSaveSRAM ();
 
 #ifdef NO_INLINE_SET_GET
-uint8 S9xGetByte (uint32 Address, struct SCPUState *);
-uint16 S9xGetWord (uint32 Address, struct SCPUState *);
-void S9xSetByte (uint8 Byte, uint32 Address, struct SCPUState * );
-void S9xSetWord (uint16 Byte, uint32 Address, struct SCPUState *);
-void S9xSetPCBase (uint32 Address, struct SCPUState *);
+uint8 S9xGetByte (uint32 Address, SCPUState *);
+uint16 S9xGetWord (uint32 Address, SCPUState *);
+void S9xSetByte (uint8 Byte, uint32 Address, SCPUState * );
+void S9xSetWord (uint16 Byte, uint32 Address, SCPUState *);
+void S9xSetPCBase (uint32 Address, SCPUState *);
 uint8 *S9xGetMemPointer (uint32 Address);
 uint8 *GetBasePointer (uint32 Address);
 #else

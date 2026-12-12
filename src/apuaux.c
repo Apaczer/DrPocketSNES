@@ -2,7 +2,7 @@
 #include "spc700.h"
 #include "apu.h"
 
-extern "C" {
+START_EXTERN_C
 
 void S9xAPUSetByteFFtoF0 (uint8 val, uint32 Address)
 {
@@ -29,4 +29,4 @@ void S9xAPUSetByteFFC0 (uint8 val, uint32 Address)
 }
 
 
-}
+END_EXTERN_C

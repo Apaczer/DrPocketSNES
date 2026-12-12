@@ -114,7 +114,7 @@ TOOLS = $(SDK)/bin
 GCC = $(TOOLS)/$(ARCH)gcc
 STRIP = $(TOOLS)/$(ARCH)strip
 ADSASM = $(TOOLS)/$(ARCH)as
-CFLAGS = -Isrc
+CFLAGS = -Isrc -std=gnu99
 LIBS = -I$(SDK)/include
 ODIR = $(VNAME)_$(ODIR_SUFFIX)
 
@@ -168,7 +168,7 @@ FOBJS = $(addprefix $(ODIR)/,$(OBJS))
 COPT += $(CFLAGS) $(INCS) $(LIBS)
 
 executable: $(FOBJS)
-	$(GCC) $(COPT) $(FOBJS) -o $(PNAME)_$(VNAME)_d -lSDL -lasound -lstdc++ -lz -lpthread -lts
+	$(GCC) $(COPT) $(FOBJS) -o $(PNAME)_$(VNAME)_d -lSDL -lasound -lz -lpthread -lts
 	$(STRIP) $(PNAME)_$(VNAME)_d -o $(PNAME)_$(VNAME)
 
 $(FOBJS): | $(ODIR)

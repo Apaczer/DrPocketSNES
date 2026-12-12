@@ -107,10 +107,10 @@ extern NormalTileRenderer DrawHiResTilePtr;
 extern ClippedTileRenderer DrawHiResClippedTilePtr;
 extern LargePixelRenderer DrawLargePixelPtr;
 
-extern struct SBG BG;
+extern SBG BG;
 
-extern struct SLineData LineData[240];
-extern struct SLineMatrixData LineMatrixData [240];
+extern SLineData LineData[240];
+extern SLineMatrixData LineMatrixData [240];
 
 extern uint8  Mode7Depths [2];
 
@@ -586,7 +586,7 @@ void RenderLine (uint8 C)
 
 	if (PPU.BGMode == 7)
 	{
-	    struct SLineMatrixData *p = &LineMatrixData [C];
+	    SLineMatrixData *p = &LineMatrixData [C];
 	    p->MatrixA = PPU.MatrixA;
 	    p->MatrixB = PPU.MatrixB;
 	    p->MatrixC = PPU.MatrixC;
@@ -679,7 +679,7 @@ void S9xSetInfoString (const char *string)
 {
  }
 
-INLINE void SelectTileRenderer (bool8_32 normal)
+static INLINE void SelectTileRenderer (bool8_32 normal)
 {
     if (normal)
     {
@@ -805,7 +805,7 @@ void S9xSetupOBJ ()
     IPPU.OBJChanged = FALSE;
 }
 
-void DrawOBJS (bool8_32 OnMain = FALSE, uint8 D = 0)
+void DrawOBJS (bool8_32 OnMain, uint8 D)
 {
     uint32 O;
     uint32 BaseTile, Tile;
@@ -1460,7 +1460,7 @@ void DrawBackgroundOffset (uint32 BGMode, uint32 bg, uint8 Z1, uint8 Z2)
     }
 }
 
-void DrawBackgroundMode5 (uint32 /* BGMODE */, uint32 bg, uint8 Z1, uint8 Z2)
+void DrawBackgroundMode5 (uint32 BGMODE, uint32 bg, uint8 Z1, uint8 Z2)
 {
     CHECK_SOUND();
 
@@ -2055,7 +2055,7 @@ void DrawBackground_16 (uint32 BGMode, uint32 bg, uint8 Z1, uint8 Z2)
 	GFX.Z1 = GFX.Z2 = depths [(Tile & 0x2000) >> 13];
 }
 
-inline void DrawBackground (uint32 BGMode, uint32 bg, uint8 Z1, uint8 Z2)
+static inline void DrawBackground (uint32 BGMode, uint32 bg, uint8 Z1, uint8 Z2)
 {
 //StartAnalyze();
 
@@ -2129,7 +2129,7 @@ inline void DrawBackground (uint32 BGMode, uint32 bg, uint8 Z1, uint8 Z2)
 	ClipCount = 1; \
 \
     Screen += GFX.StartY * GFX_PITCH; \
-    struct SLineMatrixData *l = &LineMatrixData [GFX.StartY]; \
+    SLineMatrixData *l = &LineMatrixData [GFX.StartY]; \
 \
     for (uint32 Line = GFX.StartY; Line <= GFX.EndY; Line++, Screen += GFX_PITCH, l++) \
     { \
@@ -2267,7 +2267,7 @@ inline void DrawBackground (uint32 BGMode, uint32 bg, uint8 Z1, uint8 Z2)
 \
     Screen += GFX.StartY * GFX_PITCH; \
     uint8 *Depth = GFX.DB + GFX.StartY * GFX_PPL; \
-    struct SLineMatrixData *l = &LineMatrixData [GFX.StartY]; \
+    SLineMatrixData *l = &LineMatrixData [GFX.StartY]; \
 \
     for (uint32 Line = GFX.StartY; Line <= GFX.EndY; Line++, Screen += GFX_PITCH, Depth += GFX_PPL, l++) \
     { \
@@ -2409,7 +2409,7 @@ inline void DrawBackground (uint32 BGMode, uint32 bg, uint8 Z1, uint8 Z2)
 \
     Screen += GFX.StartY * GFX_PITCH; \
     uint8 *Depth = GFX.DB + GFX.StartY * GFX_PPL; \
-    struct SLineMatrixData *l = &LineMatrixData [GFX.StartY]; \
+    SLineMatrixData *l = &LineMatrixData [GFX.StartY]; \
 \
     for (uint32 Line = GFX.StartY; Line <= GFX.EndY; Line++, Screen += GFX_PITCH, Depth += GFX_PPL, l++) \
     { \
@@ -2995,7 +2995,7 @@ void S9xUpdateScreen () // ~30-50ms! (called from FLUSH_REDRAW())
 			!((GFX.r2130 & 0x30) == 0x10 && IPPU.Clip[1].Count[5] == 0))
 		{
 			// transparency effects in use, so lets get busy!
-			struct ClipData *pClip;
+			ClipData *pClip;
 			uint32 fixedColour;
 			GFX.FixedColour = BUILD_PIXEL (IPPU.XB [PPU.FixedColourRed],
 						   IPPU.XB [PPU.FixedColourGreen],
@@ -3622,7 +3622,7 @@ else \
 				if (OB)
 				{
 				    FIXCLIP(4);
-				    DrawOBJS ();
+				    DrawOBJS (FALSE, 0);
 				}
 				if (BG0)
 				{
@@ -3652,7 +3652,7 @@ else \
 				if (OB)
 				{
 				    FIXCLIP(4);
-				    DrawOBJS ();
+				    DrawOBJS (FALSE, 0);
 				}
 				if (BG0)
 				{
@@ -3675,7 +3675,7 @@ else \
 				if (OB)
 				{
 				    FIXCLIP(4);
-				    DrawOBJS ();
+				    DrawOBJS (FALSE, 0);
 				}
 		   }
 		}
